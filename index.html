@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Quiz Pra-Lab Massa Jenis</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background-color:#f5e6d3;
+        margin:0;
+        padding:0;
+    }
+
+    .container{
+        width:80%;
+        max-width:800px;
+        margin:40px auto;
+        background:white;
+        padding:30px;
+        border-radius:15px;
+        box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1,h2{
+        text-align:center;
+    }
+
+    .question{
+        font-size:20px;
+        margin-bottom:20px;
+        line-height:1.6;
+    }
+
+    .option-btn{
+        display:block;
+        width:100%;
+        padding:15px;
+        margin:10px 0;
+        border:none;
+        border-radius:10px;
+        background:#ddd;
+        cursor:pointer;
+        font-size:16px;
+        transition:0.3s;
+    }
+
+    .option-btn:hover{
+        background:#ccc;
+    }
+
+    .correct{
+        background:#4CAF50 !important;
+        color:white;
+    }
+
+    .wrong{
+        background:#f44336 !important;
+        color:white;
+    }
+
+    .feedback{
+        margin-top:20px;
+        padding:15px;
+        border-radius:10px;
+        background:#f1f1f1;
+        display:none;
+    }
+
+    .center{
+        text-align:center;
+        margin-top:30px;
+    }
+
+    .next-btn, .submit-btn, .start-btn, .download-btn{
+        padding:12px 25px;
+        border:none;
+        border-radius:10px;
+        background:#8b6f47;
+        color:white;
+        cursor:pointer;
+        font-size:16px;
+    }
+
+    input{
+        width:100%;
+        padding:12px;
+        margin:10px 0;
+        border-radius:8px;
+        border:1px solid #ccc;
+    }
+
+    .hidden{
+        display:none;
+    }
+
+    .analysis{
+        background:#f7f7f7;
+        padding:20px;
+        border-radius:10px;
+        margin-top:20px;
+        line-height:1.8;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HALAMAN AWAL -->
+    <div id="startPage">
+        <h1>Quiz Pra-Lab Massa Jenis</h1>
+
+        <label>Nama Mahasiswa</label>
+        <input type="text" id="nama">
+
+        <label>NIM</label>
+        <input type="text" id="nim">
+
+        <div class="center">
+            <button class="start-btn" onclick="startQuiz()">Mulai Tes</button>
+        </div>
+    </div>
+
+    <!-- HALAMAN QUIZ -->
+    <div id="quizPage" class="hidden">
+
+        <h2 id="questionNumber"></h2>
+
+        <div class="question" id="questionText"></div>
+
+        <div id="optionsContainer"></div>
+
+        <div class="feedback" id="feedbackBox"></div>
+
+        <div class="center">
+            <button class="next-btn hidden" id="nextBtn" onclick="nextQuestion()">Soal Berikutnya</button>
+        </div>
+
+    </div>
+
+    <!-- HALAMAN HASIL -->
+    <div id="resultPage" class="hidden">
+
+        <h1>Hasil Pra-Lab</h1>
+
+        <div id="resultText"></div>
+
+        <div class="analysis" id="analysisText"></div>
+
+        <div class="center">
+            <button class="download-btn" onclick="downloadCSV()">Download Hasil</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+    materi:"Massa Jenis",
+    question:"Jika kamu menambahkan 10 gram garam ke dalam 100 ml air, maka massa jenis larutan yang dihasilkan pasti akan lebih besar daripada massa jenis air murni, karena volume larutan dianggap tetap 100 ml sementara massa zat terlarut (garam) ditambahkan.",
+    options:["BENAR","SALAH"],
+    answer:"BENAR",
+    feedback:"Penambahan massa zat terlarut pada volume pelarut yang relatif konstan akan meningkatkan massa total larutan, sehingga berdasarkan definisi massa jenis, nilai massa jenisnya akan meningkat."
+},
+
+{
+    materi:"Massa Jenis",
+    question:"Untuk dua larutan dengan volume air pelarut yang sama, larutan yang memiliki massa jenis lebih besar dari larutan lainnya dapat dipastikan merupakan larutan yang memiliki massa total paling besar, terlepas dari jenis zat terlarut yang digunakan.",
+    options:["BENAR","SALAH"],
+    answer:"BENAR",
+    feedback:"Karena volume larutan dikontrol agar sama dalam percobaan, maka larutan dengan massa total terbesar secara proporsional akan memiliki massa jenis terbesar berdasarkan rumus massa jenis."
+},
+
+{
+    materi:"Massa Jenis",
+    question:"Manakah daftar yang benar untuk alat dan bahan praktikum massa jenis?",
+    options:[
+        "Pilihan 1: Gelas beaker, gelas ukur 100 cc, neraca ohaus, bak plastik, gula, garam dan air.",
+        "Pilihan 2: Gelas ukur, neraca pegas, stopwatch, benang nilon, air dan minyak."
+    ],
+    answer:"Pilihan 1: Gelas beaker, gelas ukur 100 cc, neraca ohaus, bak plastik, gula, garam dan air.",
+    feedback:"Pilihan 1 BENAR karena memuat semua alat dan bahan yang sesuai dengan praktikum massa jenis."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let userAnswers = [];
+
+let studentName = "";
+let studentNIM = "";
+
+function startQuiz(){
+
+    studentName = document.getElementById("nama").value;
+    studentNIM = document.getElementById("nim").value;
+
+    if(studentName === "" || studentNIM === ""){
+        alert("Nama dan NIM wajib diisi.");
+        return;
+    }
+
+    document.getElementById("startPage").classList.add("hidden");
+    document.getElementById("quizPage").classList.remove("hidden");
+
+    loadQuestion();
+}
+
+function loadQuestion(){
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").innerHTML =
+        "Soal " + (currentQuestion + 1) + " dari " + questions.length;
+
+    document.getElementById("questionText").innerHTML = q.question;
+
+    const optionsContainer = document.getElementById("optionsContainer");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach(option => {
+
+        const btn = document.createElement("button");
+
+        btn.classList.add("option-btn");
+        btn.innerText = option;
+
+        btn.onclick = function(){
+
+            if(btn.disabled) return;
+
+            const buttons = document.querySelectorAll(".option-btn");
+
+            buttons.forEach(b => b.disabled = true);
+
+            let correct = false;
+
+            if(option === q.answer){
+                btn.classList.add("correct");
+                score++;
+                correct = true;
+            } else {
+                btn.classList.add("wrong");
+
+                buttons.forEach(b => {
+                    if(b.innerText === q.answer){
+                        b.classList.add("correct");
+                    }
+                });
+            }
+
+            userAnswers.push({
+                soal:q.question,
+                jawaban:option,
+                benar:correct
+            });
+
+            const feedbackBox = document.getElementById("feedbackBox");
+
+            feedbackBox.style.display = "block";
+
+            feedbackBox.innerHTML =
+                "<b>Feedback:</b><br>" + q.feedback;
+
+            document.getElementById("nextBtn").classList.remove("hidden");
+
+            if(currentQuestion === questions.length - 1){
+                document.getElementById("nextBtn").innerText = "Submit Jawaban";
+            }
+        }
+
+        optionsContainer.appendChild(btn);
+
+    });
+
+    document.getElementById("feedbackBox").style.display = "none";
+    document.getElementById("nextBtn").classList.add("hidden");
+}
+
+function nextQuestion(){
+
+    currentQuestion++;
+
+    if(currentQuestion < questions.length){
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult(){
+
+    document.getElementById("quizPage").classList.add("hidden");
+    document.getElementById("resultPage").classList.remove("hidden");
+
+    let percentage = (score / questions.length) * 100;
+
+    document.getElementById("resultText").innerHTML =
+        `
+        <h2>${studentName}</h2>
+        <h3>NIM: ${studentNIM}</h3>
+        <h2>Skor: ${score} / ${questions.length}</h2>
+        <h2>${percentage.toFixed(0)}%</h2>
+        `;
+
+    let analysis = "";
+
+    if(percentage >= 80){
+        analysis =
+        `
+        <b>Analisis Personal:</b><br><br>
+        Pemahaman mahasiswa terhadap konsep massa jenis sudah sangat baik.
+        Mahasiswa mampu memahami hubungan massa, volume, dan massa jenis secara tepat.
+        Materi yang telah dipahami dengan baik perlu dipertahankan melalui latihan lanjutan dan penerapan konsep dalam praktikum nyata.
+        `;
+    }
+    else if(percentage >= 50){
+        analysis =
+        `
+        <b>Analisis Personal:</b><br><br>
+        Pemahaman mahasiswa cukup baik namun masih perlu peningkatan pada konsep hubungan massa total dan volume larutan terhadap massa jenis.
+        Mahasiswa disarankan untuk mempelajari kembali konsep dasar massa jenis dan penerapan perhitungan pada larutan.
+        `;
+    }
+    else{
+        analysis =
+        `
+        <b>Analisis Personal:</b><br><br>
+        Pemahaman mahasiswa terhadap materi massa jenis masih perlu ditingkatkan.
+        Disarankan untuk mempelajari kembali:
+        <ul>
+            <li>Konsep massa jenis</li>
+            <li>Hubungan massa dan volume</li>
+            <li>Alat dan bahan praktikum massa jenis</li>
+        </ul>
+        `;
+    }
+
+    document.getElementById("analysisText").innerHTML = analysis;
+
+    sendToGoogleSheet(percentage);
+
+}
+
+function downloadCSV(){
+
+    let csv = "Nama,NIM,Skor\n";
+
+    let percentage = (score / questions.length) * 100;
+
+    csv += `${studentName},${studentNIM},${percentage}%\n`;
+
+    userAnswers.forEach((u,i)=>{
+        csv += `Soal ${i+1},${u.jawaban},${u.benar}\n`;
+    });
+
+    const blob = new Blob([csv], {type:'text/csv'});
+
+    const a = document.createElement('a');
+
+    a.href = URL.createObjectURL(blob);
+
+    a.download = "hasil_pra_lab.csv";
+
+    a.click();
+}
+
+function sendToGoogleSheet(percentage){
+
+    fetch("YOUR_GOOGLE_SCRIPT_URL",{
+
+        method:"POST",
+
+        body:JSON.stringify({
+
+            nama:studentName,
+            nim:studentNIM,
+            skor:percentage,
+            jawaban:userAnswers
+
+        }),
+
+        headers:{
+            "Content-Type":"application/json"
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
